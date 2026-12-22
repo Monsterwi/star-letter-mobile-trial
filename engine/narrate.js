@@ -16,17 +16,16 @@ let ready,dict,net;
 async function asset(file,track=false) {
  const r=await fetch(file,{credentials:'omit',referrerPolicy:'no-referrer'});
  if(!r.ok)throw Error('asset '+file+' '+r.status);
- const count=Number(r.headers.get('Content-Length'));
- if(!track||!count||!r.body)return r.arrayBuffer();
- const b=new Uint8Array(count);let p=0,prev=0;
- const stream=r.body.getReader();
+ if(!track||!r.body)return r.arrayBuffer();
+ const expected=18652796,blocks=[];
+ const stream=r.body.getReader();let size=0;
  for(;;){
- const {done,value}=await stream.read();if(done)break;
- b.set(value,p);p+=value.length;
- if(p-prev>900000||p===count){postMessage({kind:'loading',p,total:count});prev=p}
+  const {done,value}=await stream.read();if(done)break;
+  blocks.push(value);size+=value.length;
+  postMessage({kind:'loading',p:Math.min(size,expected),total:expected});
  }
- if(p!==count)throw Error('asset length');
- return b.buffer;
+ if(size!==expected)throw Error('asset length');
+ return new Blob(blocks).arrayBuffer();
 }
 async function init(){
  const [weight,lex]=await Promise.all([asset('song.onnx',true),asset('soundmap.json')]);
