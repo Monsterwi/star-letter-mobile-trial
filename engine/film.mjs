@@ -141,7 +141,14 @@ export async function make(name,text,show){
  const track=await input.getPrimaryVideoTrack();
  const sink=new M.VideoSampleSink(track);let j=0;
  for await(const sample of sink.samples()){
- try{sample.draw(ctx,0,0,...pixels)}finally{sample.close()}
+ try{
+ const t=j/FPS;
+ // Ease toward the letter as it opens and toward the star when the count ends.
+ const beat=side==='from'?Math.max(0,Math.min(1,(t-5.6)/6)):Math.max(0,Math.min(1,(t-12)/4));
+ const zoom=1+.032*beat*beat*(3-2*beat);
+ const [w,h]=pixels;
+ sample.draw(ctx,w*(1-zoom)*.5,h*(1-zoom)*.42,w*zoom,h*zoom);
+ }finally{sample.close()}
  signature(ctx,j++/FPS,name,side);await addFrame();
  }
  if(j!==expected)throw Error('frames');
