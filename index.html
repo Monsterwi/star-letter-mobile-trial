@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c3e36">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; img-src 'self' data: blob:; font-src 'self' blob:; worker-src 'self' blob:; media-src 'self' blob:; connect-src 'self' blob:; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>给你的星星 · 北极邮局</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+PHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iOSIgZmlsbD0iI2FjMmEyNiIvPjxyZWN0IHg9IjUiIHk9IjEwIiB3aWR0aD0iMzAiIGhlaWdodD0iMjAiIHJ4PSIzIiBmaWxsPSIjZmZmNmUzIi8+PHBhdGggZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYjc4ZTU0IiBzdHJva2Utd2lkdGg9IjEuOCIgZD0iTTUgMTFMMjAgMjJMMzUgMTEiLz48cGF0aCBmaWxsPSIjYmEzMjJiIiBkPSJNMjAgMjRMMTUgMTlRMTMgMTQgMjAgMTZRMjcgMTQgMjUgMTlaIi8+PC9zdmc+" type="image/svg+xml">
+<link rel="stylesheet" href="./engine/look.css">
+
+</head>
+<body>
+<main>
+<article class="stationery">
+<div class="picture">
+<img class="painting" src="./engine/banner.webp" fetchpriority="high" alt="雪夜，圣诞老人和一只小驯鹿正在看一封有红心火漆的信。" width="1984" height="800">
+<svg class="ridge" viewBox="0 0 800 40" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M0 34C140 37 209 7 384 11C572 15 706 40 800 24V42H0Z"/></svg>
+</div>
+<div class="paper">
+<div class="heading">
+<div class="mark" aria-hidden="true"><i></i><span>北 极 邮 局</span><i></i></div>
+<h1>给你的星星</h1><p>填好下面两项，听圣诞老人把信念给孩子。</p>
+</div>
+<form id="editor" autocomplete="off" novalidate>
+<div class="field">
+<label for="nickname">孩子的小名</label>
+<input id="nickname" type="text" required maxlength="24" placeholder="写小名就好，比如豆豆" enterkeyhint="next" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="nameHint" dir="auto">
+<p class="err" id="nameHint" role="alert" hidden></p>
+</div>
+<div class="field">
+<label for="story">今年特别想夸夸他的事</label>
+<div class="area">
+<textarea id="story" rows="3" required maxlength="120" dir="auto" placeholder="比如，摔倒后又爬起来，学会了骑车。" aria-describedby="storyHint left" spellcheck="false" autocorrect="off"></textarea>
+<span id="left">0 / 120</span>
+</div>
+<p class="err" id="storyHint" role="alert" hidden></p>
+<div class="prompts" id="prompts" role="group" aria-label="点选一个例子，可以继续修改">
+<span>试试</span>
+<button type="button" data-example="你学骑自行车的时候，摔倒了也没有放弃，最后终于学会了。">学会骑车</button>
+<button type="button" data-example="看到家里人忙着收拾饭桌，主动把碗筷送进了厨房。">主动帮忙</button>
+<button type="button" data-example="第一次站上舞台，明明有点紧张，还是把整首歌唱完了。">勇敢上台</button>
+</div>
+</div>
+<button class="primary" type="submit" id="see" disabled><svg width="23" height="23" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2.6"/><path d="m3 6 7.45 6a2.5 2.5 0 0 0 3.1 0L21 6"/></svg>生成我的圣诞短片</button>
+
+<p id="loadnote">短片约 40 秒，首次制作建议连 Wi-Fi 并保持亮屏。</p>
+<p id="issue" role="alert" hidden></p>
+<noscript>请在 Chrome 或 Edge 中启用 JavaScript。</noscript>
+</form>
+<div class="foot">
+<svg width="14" height="15" aria-hidden="true" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M5 10V7a5 5 0 0 1 10 0v3"/><rect x="2.5" y="9.5" width="15" height="11" rx="2.5"/><path d="M10 13v4"/></svg>
+<span>仅在本机生成，填写内容不上传</span>
+<button aria-label="清空当前填写的内容" id="clear" type="button" hidden>清空</button>
+</div>
+<div id="resetbar" hidden><p>清空后需要重新填写。</p><button type="button" id="keep">保留</button><button type="button" id="empty">确认清空</button></div>
+</div>
+<div class="stripes" aria-hidden="true"></div>
+</article>
+
+<section id="develop" hidden aria-labelledby="devtitle">
+ <div class="stamp"><img id="portrait" alt="" width="200" height="200"><i>✦</i><i>✦</i><i>✧</i></div>
+ <div class="make">
+ <div class="mark"><i></i>北 极 邮 局<i></i></div>
+ <h2 id="devtitle" tabindex="-1" aria-live="polite">正在打开来信</h2>
+ <div class="progress"><progress id="meter" aria-label="制作进度" max="100" value="0"></progress></div>
+ <p id="status">准备画面和配乐，请保持页面打开。</p>
+ <button id="cancel" type="button">返回修改</button>
+ </div>
+ <div class="stripes" aria-hidden="true"></div>
+</section>
+
+<section id="screen" hidden aria-label="成片放映室">
+ <div class="moviebox">
+ <video playsinline controls preload="auto" id="movie" aria-label="圣诞老人的专属来信" disablepictureinpicture></video>
+ <button type="button" id="start" hidden>
+ <span><svg viewBox="0 0 32 32" width="31" height="31" fill="currentColor" aria-hidden="true"><path d="M9 4v24l19-12z"/></svg></span><b>播放短片</b>
+ </button>
+ </div>
+ <div class="ticket">
+ <div class="results">
+ <button id="again" type="button" title="重新播放"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.4 7M3 4v7h7"/></svg>重播</button>
+ <button id="edit" type="button">修改内容</button>
+ <a href="#" id="save" download="北极邮局-圣诞祝福.mp4"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M3 16v4h18v-4"/></svg>保存 MP4</a>
+ </div>
+ <button id="share" type="button">分享短片</button><p>微信内若无法保存，请从右上角在系统浏览器打开，重新生成后保存。</p><p id="saveHelp">离开前记得保存，刷新页面就会清空。</p>
+ </div>
+</section>
+</main>
+<script type="module" src="./engine/show.mjs"></script>
+</body>
+</html>
