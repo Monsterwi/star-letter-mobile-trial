@@ -111,3 +111,18 @@ body.playing button:focus-visible,#save:focus-visible{outline:2px solid #ffe9ac;
 
 #see:disabled{opacity:.52;cursor:progress}
 @media(max-width:600px){main{padding: max(8px,env(safe-area-inset-top)) 8px max(12px,env(safe-area-inset-bottom))}.picture{max-height:17svh}.stationery .paper{padding-top:8px}.heading h1{margin:5px auto}input,textarea{font-size:16px}.prompts button,.results button,.results a,#share{min-height:44px}.ticket p{font-size:13px;line-height:1.5}#share{background:#145243;color:white;border:0;border-radius:8px;padding:9px 22px;margin-top:8px}}
+
+.sampleLinks{display:block;margin-top:3px}.sampleLinks a{white-space:nowrap;color:#245b48;text-underline-offset:3px}
+@media(max-width:370px) and (max-height:640px){body main .stationery .picture{max-height:10svh}.stationery textarea{height:4.5rem;min-height:4.5rem}.stationery .field+.field{margin-top:8px}.stationery .heading{margin-bottom:9px}}
+.photoBox{margin-top:8px;border-top:1px solid #e3d4ba;border-bottom:1px solid #e3d4ba}
+.photoLine,.photoAdjust>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.photoLine>span{font-size:.94rem;font-weight:600}.photoLine small{font-size:.76rem;font-weight:400;color:#746951;margin-left:5px}
+.photoLine button,.photoAdjust button{color:#235d4b;text-decoration:underline;text-underline-offset:3px;min-height:44px}
+#photoTools{display:flex;align-items:center;gap:16px;padding:4px 0 12px}
+#crop{width:31%;max-width:120px;height:auto;aspect-ratio:4/5;border:5px solid #fff4dc;box-shadow:0 1px 5px #5b40244d;touch-action:none;cursor:grab}
+.photoAdjust{flex:1;min-width:0}.photoAdjust label{display:flex;align-items:center;gap:8px;font-size:.79rem;white-space:nowrap}
+.photoAdjust input[type=range]{flex:1;min-width:32px;height:32px;padding:0;margin:0;box-shadow:none;accent-color:#28664f}
+.photoAdjust button{font-size:.8rem}#photoIssue{padding-bottom:8px}.photoBox:has(#photoTools:not([hidden])){padding-bottom:4px}
+#clock{display:block;margin-top:-8px;font-size:.78rem;color:#756956;font-variant-numeric:tabular-nums}
+#issue{white-space:pre-line}.ticket>button{display:block;margin-inline:auto}.ticket>p{text-align:center}
+@media(max-width:600px){.stationery .picture{max-height:15svh}.prompts{margin-block:1px;min-height:39px}.photoBox{margin-top:2px}#loadnote{font-size:.76rem;margin-block:11px}.heading{margin-bottom:12px}.paper{padding-inline:clamp(14px,5vw,25px)}}
