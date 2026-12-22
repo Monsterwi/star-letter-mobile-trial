@@ -1,7 +1,7 @@
 import {hasPhoto,photoBusy,removePhoto,croppedPhoto,onPhotoChange} from './photo.mjs';
 const $=id=>document.getElementById(id);
 const editor=$('editor'),name=$('nickname'),story=$('story'),button=$('see'),movie=$('movie'),issue=$('issue');
-let task=null,file=null,mode='',run=0;
+let task=null,file=null,mediaState=null,mode='',run=0;
 const tidy=s=>s.replace(/[\u0000-\u0009\u000B-\u001F\u007F\u200B\u200E\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/gu,'').trim();
 function view(next){
   mode=next;document.body.className=next;document.querySelector('article').hidden=!!next;
@@ -36,6 +36,7 @@ name.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();story.
 for(const b of $('prompts').querySelectorAll('button'))b.onclick=()=>{story.value=b.dataset.example;validate(story);changed()};
 onPhotoChange(changed);
 function releaseMovie(){
+  const prior=mediaState;mediaState=null;prior?.controller.abort();
   movie.pause();movie.removeAttribute('src');movie.removeAttribute('poster');movie.load();
   $('save').removeAttribute('href');if(file){URL.revokeObjectURL(file);file=null}
 }
@@ -125,20 +126,52 @@ function inlineVideo(blob,signal){
 async function playable(result,signal){
   movie.poster=new URL('./preview.webp',import.meta.url).href;
   file=URL.createObjectURL(result.blob);
+  const state={blob:result.blob,duration:result.duration,controller:new AbortController(),inline:false};
+  mediaState=state;
   try{await testVideo(file,result.duration,signal)}
   catch(e){
     if(e.message!=='source'||signal.aborted)throw e;
     // Some WebKit media backends can download this Blob but cannot play its object URL.
     // An ephemeral media-only data URL previews the exact same bytes without a request.
-    performance.mark('star:inline-media-fallback');
-    const inline=await inlineVideo(result.blob,signal);
-    if(signal.aborted)throw Error('cancel');
-    try{await testVideo(inline,result.duration,signal)}catch{throw Error('decode')}
+    await showInline(state,signal);
+  }
+}
+async function showInline(state,signal){
+  state.inline=true;performance.mark('star:inline-media-fallback');
+  const src=await inlineVideo(state.blob,signal);
+  if(signal.aborted||mediaState!==state)throw Error('cancel');
+  try{await testVideo(src,state.duration,signal)}catch{throw Error('decode')}
+}
+async function repairPlayback(){
+  const state=mediaState;
+  if(mode!=='playing'||!state||state.inline)return;
+  const position=Number.isFinite(movie.currentTime)?movie.currentTime:0;
+  const hint=$('saveHelp'),original=hint.textContent;
+  hint.textContent='正在恢复本机播放，MP4 已经可以保存。';
+  try{
+    await showInline(state,state.controller.signal);
+    if(mediaState!==state||mode!=='playing')return;
+    if(position>.2 && position<state.duration-.2)movie.currentTime=position;
+    hint.textContent=original;await play();
+  }catch{
+    if(mediaState===state && mode==='playing'){
+      hint.textContent='可先保存 MP4，用系统播放器打开。';$('start').hidden=false;
+    }
   }
 }
 async function play(){
-  try{await movie.play();$('start').hidden=true}catch{if(mode==='playing')$('start').hidden=false}
+  if(movie.error&&mediaState&&!mediaState.inline)return repairPlayback();
+  try{await movie.play();$('start').hidden=true}catch{
+    if(movie.error&&mediaState&&!mediaState.inline)return repairPlayback();
+    if(mode==='playing')$('start').hidden=false;
+  }
 }
+movie.addEventListener('error',()=>{
+  if(mode!=='playing')return;
+  if(mediaState?.inline&&movie.currentSrc.startsWith('data:')){
+    $('saveHelp').textContent='可先保存 MP4，用系统播放器打开。';$('start').hidden=false;
+  }else repairPlayback();
+});
 movie.onplaying=()=>{$('start').hidden=true};
 movie.onended=()=>{$('start').hidden=false;$('start').querySelector('b').textContent='再看一次'};
 $('start').onclick=()=>{if(movie.ended)movie.currentTime=0;play()};
@@ -165,7 +198,7 @@ editor.onsubmit=async e=>{
   let stopImport;
   try{
     const canceled=new Promise((_,reject)=>{stopImport=()=>reject(Error('cancel'));controller.signal.addEventListener('abort',stopImport,{once:true})});
-    const {make}=await Promise.race([import('./film.mjs'),canceled]);
+    const {make}=await Promise.race([import('./film.mjs?edition=3.2'),canceled]);
     if(controller.signal.aborted)throw Error('cancel');
     tracking.report({kind:'budget',total:Object.values(self.STAR_ASSETS).reduce((a,b)=>a+b,0)});
     const result=await make(nick,words,snapshot,tracking.report,controller.signal);

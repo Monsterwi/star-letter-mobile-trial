@@ -3,6 +3,10 @@ import './public-assets.js';
 import {letter,leaf,dissolve} from './book.mjs';
 
 const FPS=25, SAMPLE=24000, tick=SAMPLE/FPS;
+// A non-reference P picture whose 3600 macroblocks all copy the preceding IDR.
+// Emitted by the same minih264 configuration (tools/static_repeat.py). Repeating
+// it preserves both the decoded page and a 25 fps clock without another pixel pass.
+const repeatPage=Uint8Array.of(0,0,0,6,1,225,60,0,112,140);
 function check(signal){if(signal.aborted)throw Error('cancel')}
 function interruptible(promise,signal){
   if(signal.aborted)return Promise.reject(Error('cancel'));
@@ -162,7 +166,9 @@ async function videoTrack(M,source,plan,story,media,photo,report,signal){
   async function frame(duration,key){
     const raw=ctx.getImageData(0,0,c.width,c.height).data;
     const result=unpackAvc(await coded.frame(raw,key),expected);
-    await add(result.bytes,result.key,duration);
+    if(duration>1&&!result.key)throw Error('timeline');
+    await add(result.bytes,result.key,1);
+    for(let held=1;held<duration;held++)await add(repeatPage,false,1);
     report({kind:'film',done:++encoded,total});
   }
   let previous=media.openEdge;
