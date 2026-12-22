@@ -1,7 +1,7 @@
 import {hasPhoto,photoBusy,removePhoto,croppedPhoto,onPhotoChange} from './photo.mjs';
 const $=id=>document.getElementById(id);
 const editor=$('editor'),name=$('nickname'),story=$('story'),button=$('see'),movie=$('movie'),issue=$('issue');
-let task=null,file=null,shareFile=null,mode='',run=0;
+let task=null,file=null,mode='',run=0;
 const tidy=s=>s.replace(/[\u0000-\u0009\u000B-\u001F\u007F\u200B\u200E\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/gu,'').trim();
 function view(next){
   mode=next;document.body.className=next;document.querySelector('article').hidden=!!next;
@@ -36,7 +36,7 @@ name.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();story.
 for(const b of $('prompts').querySelectorAll('button'))b.onclick=()=>{story.value=b.dataset.example;validate(story);changed()};
 onPhotoChange(changed);
 function releaseMovie(){
-  shareFile=null;movie.pause();movie.removeAttribute('src');movie.removeAttribute('poster');movie.load();
+  movie.pause();movie.removeAttribute('src');movie.removeAttribute('poster');movie.load();
   $('save').removeAttribute('href');if(file){URL.revokeObjectURL(file);file=null}
 }
 function blank(){
@@ -171,7 +171,7 @@ editor.onsubmit=async e=>{
     const result=await make(nick,words,snapshot,tracking.report,controller.signal);
     if(controller.signal.aborted)throw Error('cancel');
     await playable(result,controller.signal);if(controller.signal.aborted)throw Error('cancel');
-    $('save').href=file;shareFile=new File([result.blob],'给你的星星.mp4',{type:'video/mp4'});
+    $('save').href=file;
     $('saveHelp').textContent=Math.round(movie.duration)+' 秒 · '+(result.blob.size/1e6).toFixed(1)+' MB · 离开前请保存';
     $('start').querySelector('b').textContent='播放短片';$('start').hidden=true;view('playing');
     performance.mark('star:playable');movie.focus({preventScroll:true});play();
@@ -185,13 +185,6 @@ editor.onsubmit=async e=>{
     if(snapshot)snapshot.width=snapshot.height=1;
     if(generation===run){task=null;button.disabled=false;$('cancel').disabled=false}
   }
-};
-$('share').onclick=async()=>{
-  if(!shareFile)return;
-  try{
-    if(navigator.canShare?.({files:[shareFile]})){await navigator.share({files:[shareFile]});return}
-  }catch(e){if(e.name==='AbortError')return}
-  $('saveHelp').textContent='请先保存 MP4，再从相册或文件中分享。';
 };
 window.addEventListener('pagehide',()=>{run++;task?.abort('cancel');task=null;blank();view('')});
 if('serviceWorker' in navigator)navigator.serviceWorker.register(new URL('../sw.js',import.meta.url),{updateViaCache:'none'}).catch(()=>{});
